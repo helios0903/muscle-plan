@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f0f0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="增肌计划 - 18-Month Natural Bodybuilding Tracker">
+  <title>增肌计划</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Splash / Loading -->
+  <div id="splash" class="splash">
+    <div class="splash-icon">💪</div>
+    <div class="splash-title">增肌计划</div>
+    <div class="splash-sub">18-Month Muscle Building Program</div>
+  </div>
+
+  <!-- Onboarding -->
+  <div id="onboarding" class="view" style="display:none">
+    <div class="onboard-container">
+      <div class="onboard-step" data-step="1">
+        <div class="onboard-icon">🏋️</div>
+        <h1>欢迎，勇士<br><span class="sub">Welcome, Warrior</span></h1>
+        <p>你的18个月增肌计划从这里开始。<br>Your 18-month muscle building journey starts here.</p>
+        <button class="btn-primary btn-lg" onclick="App.onboarding.next()">开始 Start</button>
+      </div>
+      <div class="onboard-step" data-step="2" style="display:none">
+        <h2>训练开始日期<br><span class="sub">Training Start Date</span></h2>
+        <p class="hint">选择你开始（或即将开始）此计划的日期</p>
+        <input type="date" id="onboard-start-date" class="input-field">
+        <button class="btn-primary btn-lg" onclick="App.onboarding.next()">下一步 Next</button>
+      </div>
+      <div class="onboard-step" data-step="3" style="display:none">
+        <h2>当前体重<br><span class="sub">Current Bodyweight</span></h2>
+        <div class="weight-input-group">
+          <input type="number" id="onboard-weight" class="input-field input-number" value="68" step="0.1" min="40" max="200">
+          <span class="unit">kg</span>
+        </div>
+        <button class="btn-primary btn-lg" onclick="App.onboarding.next()">下一步 Next</button>
+      </div>
+      <div class="onboard-step" data-step="4" style="display:none">
+        <h2>确认起始重量<br><span class="sub">Confirm Starting Weights</span></h2>
+        <p class="hint">确认你当前的训练重量（5RM）</p>
+        <div class="starting-weights">
+          <div class="sw-row">
+            <label>卧推 Bench Press</label>
+            <div class="weight-input-group">
+              <input type="number" id="onboard-bench" class="input-field input-number" value="75" step="2.5">
+              <span class="unit">kg</span>
+            </div>
+          </div>
+          <div class="sw-row">
+            <label>深蹲 Squat</label>
+            <div class="weight-input-group">
+              <input type="number" id="onboard-squat" class="input-field input-number" value="60" step="5">
+              <span class="unit">kg</span>
+            </div>
+          </div>
+          <div class="sw-row">
+            <label>硬拉 Deadlift</label>
+            <div class="weight-input-group">
+              <input type="number" id="onboard-deadlift" class="input-field input-number" value="60" step="5">
+              <span class="unit">kg</span>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary btn-lg" onclick="App.onboarding.complete()">开始训练 Let's Go! 🔥</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="app-container" style="display:none">
+    <!-- Header -->
+    <header id="app-header" class="app-header">
+      <div class="header-left">
+        <span class="phase-badge" id="phase-badge">P1</span>
+        <span class="header-title" id="header-title">今天 Today</span>
+      </div>
+      <div class="header-right">
+        <span class="streak-badge" id="streak-badge" title="连续训练周数">🔥 0</span>
+      </div>
+    </header>
+
+    <!-- View Container -->
+    <main id="main-content" class="main-content">
+      <!-- Today View -->
+      <div id="view-today" class="view"></div>
+      <!-- Workout View -->
+      <div id="view-workout" class="view" style="display:none"></div>
+      <!-- Progress View -->
+      <div id="view-progress" class="view" style="display:none"></div>
+      <!-- Metrics View -->
+      <div id="view-metrics" class="view" style="display:none"></div>
+      <!-- Phases View -->
+      <div id="view-phases" class="view" style="display:none"></div>
+      <!-- Settings View -->
+      <div id="view-settings" class="view" style="display:none"></div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="today" onclick="App.router.go('today')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">今天</span>
+      </button>
+      <button class="nav-btn" data-view="workout" onclick="App.router.go('workout')">
+        <span class="nav-icon">🏋️</span>
+        <span class="nav-label">训练</span>
+      </button>
+      <button class="nav-btn" data-view="progress" onclick="App.router.go('progress')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">进度</span>
+      </button>
+      <button class="nav-btn" data-view="metrics" onclick="App.router.go('metrics')">
+        <span class="nav-icon">⚖️</span>
+        <span class="nav-label">体重</span>
+      </button>
+      <button class="nav-btn" data-view="phases" onclick="App.router.go('phases')">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-label">阶段</span>
+      </button>
+      <button class="nav-btn" data-view="settings" onclick="App.router.go('settings')">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Rest Timer Overlay -->
+  <div id="rest-timer" class="timer-overlay" style="display:none">
+    <div class="timer-content">
+      <div class="timer-label">休息时间 Rest</div>
+      <div class="timer-display" id="timer-display">01:30</div>
+      <div class="timer-progress-ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="timer-bg" cx="60" cy="60" r="54" />
+          <circle class="timer-fg" id="timer-ring" cx="60" cy="60" r="54" />
+        </svg>
+      </div>
+      <div class="timer-controls">
+        <button class="btn-timer" onclick="App.timer.adjust(-15)">-15s</button>
+        <button class="btn-timer btn-timer-stop" onclick="App.timer.stop()">跳过 Skip</button>
+        <button class="btn-timer" onclick="App.timer.adjust(15)">+15s</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PR Celebration Overlay -->
+  <div id="pr-celebration" class="pr-overlay" style="display:none">
+    <div class="pr-content">
+      <div class="pr-icon">🏆</div>
+      <div class="pr-title">新纪录！<br>NEW PR!</div>
+      <div class="pr-detail" id="pr-detail"></div>
+      <div class="pr-particles" id="pr-particles"></div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
